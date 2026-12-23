@@ -1,2 +1,2 @@
-# polaroid-lite
-Polaroid - Photography &amp; Sharing Plugin
+# shutterbug-lite
+Shutterbug - Photography &amp; Sharing Plugin For Minecraft
