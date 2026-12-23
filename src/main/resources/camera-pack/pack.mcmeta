@@ -1,0 +1,10 @@
+{
+  "pack": {
+    "pack_format": 97,
+    "supported_formats": {
+      "min_inclusive": 0,
+      "max_inclusive": 999
+    },
+    "description": "Shutterbug camera - gives the Shutterbug item its own sprite and 3D model"
+  }
+}

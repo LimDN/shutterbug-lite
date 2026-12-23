@@ -1,0 +1,153 @@
+# Shutterbug 相机
+#
+# 设计原则：相机是「由数据声明的物品能力」。
+# 加一把新相机只要在这里多一个条目（或给物品挂 PDC 标签），不需要改代码。
+
+# 界面语言：en 或 zh（中文是代码里的原始措辞，英文词条在 jar 的 lang/en.yml）。
+# 游戏里 /photo language <语言码> 可以即时切换并记住（写进 plugins/Shutterbug/language.txt，优先于这里）。
+# 想改某句话或加一门语言，把 lang/en.yml 复制到 plugins/Shutterbug/lang/ 下编辑即可。
+language: en
+
+# 拍摄模式：
+#   realistic - 默认。相机是「合成出来的物品」：只有带插件声明的相机能拍，配方照常注册，
+#               空地图在背包任意一格都会被消耗。
+#   vanilla   - 原版手感。cameras 段里列出的材质（默认就是 SPYGLASS）不用合成、不用打标签，
+#               手持望远镜右键即取景；空地图必须在副手，拍完消耗副手那一张，相机配方不再注册。
+# 改完用 /photo config mode vanilla 即时生效，不必重启。
+mode: realistic
+
+cameras:
+  SPYGLASS:
+    fov: 30.0          # 视野角度（度），越大越广角
+    pixel-size: 1      # 每根光线覆盖几个像素，2 会更颗粒、更复古
+    reach: 64          # 最远拍摄距离（方块）
+    cooldown: 4        # 每位玩家的冷却（秒）
+    develop-ticks: 16  # 按下快门到出片之间的冲洗时长
+    frame: white       # white / plain / slide
+    # exposure: 1.0    # 这把相机自带的曝光倍率，乘在 look.exposure 之上
+    # entities: true   # 这把相机的默认档位，留空则跟随 capture.entities
+  # 再来一把广角相机，示例：
+  # CLOCK:
+  #   fov: 68.0
+  #   pixel-size: 2
+  #   reach: 96
+  #   frame: slide
+
+interaction:
+  require-sneaking: true   # 仅在 view.enabled: false 的即时拍摄模式下生效
+  allow-offhand: true      # 副手拿着相机也算
+
+view:
+  enabled: true            # 右键进入取景模式（关掉就退回潜行右键直接出片）
+  require-empty-map: true  # 进入时背包要有空地图，拍下时消耗一张
+  freeze: true             # 取景期间钉在原地，鼠标仍然可以环视
+  max-seconds: 180         # 超时自动退出
+  focal-effect: true       # 用无图标无粒子的速度/缓慢效果改变玩家视野，模拟变焦手感
+  hint: tips-view-hint   # 词条索引；也可以直接写一句话
+  focal:                   # 焦距：档位越大越望远
+    values: [70.0, 45.0, 26.0]
+    labels: [tier-wide, tier-normal, tier-tele]
+  light:                   # 采光：照片曝光倍率
+    values: [0.82, 1.0, 1.32]
+    labels: [tier-under, tier-normal, tier-bright]
+  grain:                   # 颗粒：每根光线覆盖的像素数
+    values: [1, 2, 3]
+    labels: [tier-fine, tier-normal, tier-rough]
+  frame:                   # 相框样式
+    values: [white, plain, slide]
+    labels: [tier-frame-white, tier-frame-plain, tier-frame-slide]
+  entities:                # 生物：这一张要不要把玩家和生物画进去
+    values: [0.0, 1.0]
+    labels: [tier-entities-off, tier-entities-on]
+    # default: 1.0         # 打开相机时的初始档位，留空则跟随 capture.entities
+  colour:                  # 色彩：这一张出黑白还是彩色
+    values: [0.0, 1.0]
+    labels: [tier-colour-off, tier-colour-on]
+    default: 1.0           # 进入取景时的初始档位
+
+crafting:
+  enabled: true
+  pattern:
+    - "ISI"
+    - "IMI"
+    - "IOI"
+  keys:
+    I: IRON_INGOT
+    S: SPYGLASS
+    M: MAP
+    O: OBSERVER
+  base-item: SPYGLASS      # 相机本体用哪个物品
+  lock-camera-recipes: true   # 拦截带相机数据的本体的合成与拆解，原版望远镜合成不受影响
+
+resources:
+  auto-send: false         # 玩家进服强制推送材质包（需要 pack-url 可访问）
+  pack-url: ""             # 例如 https://example.com/photo-camera.zip
+  pack-hash: ""            # zip 的 sha1（十六进制），留空则由客户端自行校验
+
+# 高清画芯：把照片写进数据包的 painting_variant 贴图，绕开地图的 128x128 上限
+hd:
+  enabled: true
+  slots: 24                # 预生成的画芯槽位数，照片按槽位轮转覆盖
+  size: 16                 # 画的方块边长，贴图 = size * 16 像素（16 即 256x256）
+  supersample: 2           # 先按几倍分辨率打光再缩到贴图，1 表示不超采样
+  caption: true            # 把日期坐标烧进画面下沿（原版 5x7 点阵，只支持 ASCII）
+
+gallery:
+  daily-push-limit: 3      # 每人每天能上架几张作品，0 表示不限
+  per-page: 27             # 画廊每页展示几张（1-45，最下面一栏留给翻页/排序）
+
+capture:
+  max-chunks: 81       # 一次拍摄最多读取的区块数，超了会自动缩短拍摄距离
+  max-cells: 420000    # 采样网格上限（体素数），保护主线程与内存
+  max-concurrent: 2    # 同时冲洗几张照片
+  # 服务端拿不到实体模型和玩家皮肤，只有碰撞箱，所以生物是按头/身/腿三段方块近似画的：
+  # 颜色来自 palette.yml 的 entities 段，明暗雾气和方块走同一条路，但没有五官也没有朝向。
+  entities: true       # 默认是否把玩家和生物拍进画面，取景期间用转盘临时改
+  entity-limit: 24     # 一张照片最多画几个实体，0 等于关掉
+  entities-exclude:    # 按 EntityType 名字排除（小写），例如装饰用的假人
+    - armor_stand
+
+look:
+  ambient-floor: 0.16  # 完全没有光照的地方保留的最低亮度
+  # 夜里天空光按 0 算会把所有面压成同一块死黑，而地图色板在 40..90 之间最密，
+  # 所以受天光的面对这个亮度取底，暗部仍有层次；天空与星星照旧是夜的颜色。
+  moonlight: 0.34      # 月光对地面的等效日照强度，0 关闭
+  fog-start: 0.35      # 从拍摄距离的这个比例开始起雾
+  fog-strength: 0.85   # 最远处的雾浓度
+  vignette: 0.18       # 四角压暗
+  exposure: 1.06       # 整体曝光（取景转盘在此基础上加减）
+  # 地图色板不是均匀分布的：0..63 有 12 级、64..127 有 16 级、128..191 只有 10 级、192..255 只剩 5 级。
+  # 亮处拍下来的东西全挤在最后那 5 级上就是一整块白板，所以先按中位亮度把整张照片挪到密的那一段。
+  auto-exposure: true  # 自动曝光，关掉就只吃上面那个 exposure
+  auto-exposure-target: 150  # 中位亮度想落在的位置（40..240）
+  saturation: 1.04     # 饱和度
+  warm-shift: 0.06     # 相机的暖色偏移
+  dither: true         # 量化进 128 色板时做误差扩散，把渐变摊开而不是压成色带
+  dither-strength: 0.45 # 扩散出去的比例：1 是教科书 Floyd-Steinberg（颗粒最明显），0 等于关掉，越小越干净
+  sun-disc: true       # 画出太阳/月亮
+  stars: true          # 夜间星星
+
+output:
+  # 可用占位符：%id% %name% %author% %date% %world% %x% %y% %z% %fov% %reach% %pixel-size%
+  # %name% 在没起过名字的照片上是 unnamed，所以默认模板没用它。
+  title: photo-title   # 词条索引，或直接写一句话
+  lore:
+    - photo-lore-author
+    - photo-lore-where
+    - photo-lore-light
+  drop-if-full: true
+  # 烧进画面下沿的时间：ISO 基本格式 + 时区偏移，如 20261223 08:00+08（半小时时区最坏 108 px，仍在 128 px 画面内）。
+  # 地图点阵字体没有 CJK 字形，所以这一段只能是 ASCII。
+  caption-zone: system       # system / UTC / 任意 IANA 时区名，如 Asia/Shanghai
+  sounds: true              # 进出取景、转盘与快门提示音
+  save-png-preview: false   # 同时把照片存成 photos/<id>.png，方便后台核对
+
+storage:
+  rescan-ticks: 200    # 定期为已有照片补挂渲染器（重启后恢复地图画）
+  flush-ticks: 200     # 索引攒着批量写，避免每按一次快门就重写整只 photos.yml
+
+worlds:
+  blacklist: []
+
+debug:
+  timings: true        # 在后台日志里打印每次拍摄的采样/渲染耗时

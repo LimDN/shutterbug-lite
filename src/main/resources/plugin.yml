@@ -1,0 +1,44 @@
+name: Shutterbug
+version: '${version}'
+main: dev.keri.shutterbug.ShutterbugPlugin
+api-version: '${apiVersion}'
+author: Keri
+description: >
+  Develops the view in front of you into map art with a camera and a blank map. Runs either with a crafted
+  camera item or with a plain spyglass, which the mode setting decides.
+folia-supported: false
+commands:
+  photo:
+    description: Main Shutterbug command
+    usage: /photo <shoot|give|sample|dump|list|print|name|find|share|view|hd|hdpack|pack|config|info|language|reload>
+    aliases: [photography, polaroid, pa]
+  share:
+    description: Share the item in hand to chat, where anyone can click the line to look at it
+    usage: /share
+    aliases: [photoshare]
+  gallery:
+    description: Walk the gallery wall; hold a photo and run /gallery push to hang your own work
+    usage: /gallery [push]
+    aliases: [photogallery]
+permissions:
+  shutterbug.shoot:
+    description: Take photographs with the camera
+    default: true
+  shutterbug.share:
+    description: Share the item in hand into chat
+    default: true
+  shutterbug.name:
+    description: Name a photo in English so it can be searched for and restored by that name
+    default: true
+  shutterbug.gallery:
+    description: Visit the gallery, hang a work and like other people's
+    default: true
+  shutterbug.gallery.admin:
+    description: Take down any work on the gallery wall, not only one's own
+    default: op
+  shutterbug.give:
+    description: Receive a camera or a photo
+    default: op
+  shutterbug.admin:
+    description: Reload the config, sample block colours, export photos outside the game, edit config keys
+    default: op

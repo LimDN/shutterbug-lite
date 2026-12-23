@@ -1,0 +1,52 @@
+# Shutterbug 调色表 - 覆盖内置颜色，不需要改代码，也不需要重载世界
+#
+# 每一项的写法：
+#   <material>: <颜色> [类型] [发光]
+# 或者展开成字典：
+#   <material>:
+#     color: "#5D9E3C"     # 顶面颜色，也支持 5D9E3C / 0x5D9E3C
+#     side: "#6B5031"      # 侧面颜色，省略时与顶面一致
+#     kind: opaque          # opaque / tint / pass
+#     emit: 0               # 0..15，自发光强度
+#
+# 颜色格式还支持内置的简写词：
+#   white / orange / magenta / light_blue / yellow / lime / pink / gray
+#   light_gray / cyan / purple / blue / brown / green / red / black / dye:<n>
+# 发光可以写成 e1..e15，等同于 emit: n。
+#
+# kind 说明：
+#   opaque - 不透明，光线打在上面就停下（绝大多数方块）
+#   tint   - 有色透明，会叠加色调后继续走（玻璃、染色玻璃、冰、岩浆块附近的雾）
+#   pass   - 完全穿透，不参与成像（空气、火把、细雪之类）
+#
+# material 名用小写下划线，和 /photo sample 显示的名字对应，
+# 只是 sample 显示的是 Material 枚举名，这里两种大小写都接受。
+
+overrides:
+  # 拿不准颜色时用 /photo sample 对着方块看命中值，再抄到这里
+  grass_block:
+    color: "#5D9E3C"
+    side: "#6B5031"
+
+  water:
+    color: "#3F76E4"
+    kind: tint
+
+  # 例：让某种方块在照片里自带光
+  # sea_lantern:
+  #   color: "#ADC3BE"
+  #   emit: 12
+
+  # 例：让某种方块完全穿透，不参与成像
+  # structure_void:
+  #   kind: pass
+
+# 生物颜色。服务端读不到实体模型和玩家皮肤，生物只会按这里给的颜色画成头/身/腿三段方块，
+# 所以这张表能调的只有颜色，调不出形状。键是 EntityType 名字（小写下划线），写法与上面一致：
+# color / side / kind / emit。内置表已经覆盖了几十个常见生物，这里只需要写你想改的那几条；
+# default 是内置表没命中时用的颜色。会带染色数据的（剪毛的羊、戴项圈的狼、潜影盒）直接用那份染色。
+entities:
+  # default: "#B9906B"
+  # player: "#4E7A9B"
+  # creeper: "#55913F"
+  # sheep: "#E8E4DC"
